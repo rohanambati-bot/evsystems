@@ -1,0 +1,13 @@
+time,event,args
+0,speed,40
+0,charge,19
+1,temp,70
+1,udp,1
+1,range,180,190,100
+1,expect,state,STOPPED
+2,temp,50
+2,clear
+2,expect,state,BRAKE
+3,range,400,400,0
+3,expect,target,20
+6,expect,target,30

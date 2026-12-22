@@ -1,0 +1,15 @@
+time,event,args
+0,charge,30
+0,speed,60
+19,expect,charge,20.0000
+19,expect,target,60
+20,expect,target,30
+20,expect,state,SLOW
+21,speed,0
+21,expect,state,STOPPED
+21,expect,pwm,0.000
+22,udp,1
+22,expect,state,STOPPED
+22,expect,target,0
+23,speed,12
+23,expect,target,12

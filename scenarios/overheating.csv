@@ -1,0 +1,11 @@
+time,event,args
+0,speed,40
+1,temp,60
+1,expect,state,CRUISE
+2,temp,61
+2,expect,state,STOPPED
+3,clear
+4,temp,40
+4,expect,state,STOPPED
+5,clear
+5,expect,state,CRUISE

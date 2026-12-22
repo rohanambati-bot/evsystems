@@ -1,0 +1,8 @@
+time,event,args
+0,speed,40
+2,loss,1,1
+2,expect,target,30
+3,expect,chealth,STALE
+5,expect,chealth,FAILED
+6,loss,1,0
+8,expect,chealth,HEALTHY

@@ -1,0 +1,7 @@
+build/
+logs/
+incidents/
+*.key
+reports/event-*.csv
+.DS_Store
+.env

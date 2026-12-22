@@ -1,0 +1,164 @@
+test,expected,actual,result
+unit-20 percent,1,1,PASS
+unit-below 20,1,1,PASS
+unit-80,1,1,PASS
+unit-over 80,1,1,PASS
+unit-regen cap,1,1,PASS
+unit-no repeat,1,1,PASS
+unit-regen,1,1,PASS
+unit-zero variance,1,1,PASS
+unit-negative distance,1,1,PASS
+unit-fusion,1,1,PASS
+unit-unique,1,1,PASS
+unit-integral,1,1,PASS
+unit-tracking,1,1,PASS
+run --standard,0,0,PASS
+standard t=0 field=15,CRUISE,CRUISE,PASS
+standard t=0 field=3,40,40,PASS
+standard t=10 field=3,90,90,PASS
+standard t=15 field=25,2,2,PASS
+standard t=16 field=26,1,1,PASS
+standard t=17 field=3,90,90,PASS
+standard t=17 field=25,6,6,PASS
+standard t=20 field=11,18.20,18.20,PASS
+standard t=20 field=12,1.82,1.82,PASS
+standard t=20 field=5,0.000,0.000,PASS
+standard t=20 field=20,0,0,PASS
+standard t=25 field=24,18,18,PASS
+standard t=30 field=20,1,1,PASS
+standard t=35 field=4,20,20,PASS
+standard t=39 field=4,20,20,PASS
+standard t=40 field=4,90,90,PASS
+standard t=45 field=19,1,1,PASS
+standard t=50 field=19,0,0,PASS
+standard t=55 field=15,STOPPED,STOPPED,PASS
+standard t=65 field=15,CRUISE,CRUISE,PASS
+standard t=70 field=13,2,2,PASS
+standard t=70 field=14,0,0,PASS
+GPS,15,15,PASS
+PWM,71,71,PASS
+OBD,1,1,PASS
+denied,1,1,PASS
+replay,1,1,PASS
+latest thermal recording,1,1,PASS
+pre-event first tick,39,39,PASS
+post-event last tick,60,60,PASS
+replay denial,1,1,PASS
+latest export,1,1,PASS
+export,1,1,PASS
+run --standard,0,0,PASS
+deterministic,equal,equal,PASS
+rotation,equal,equal,PASS
+run --complete-route,0,0,PASS
+destination,7/7,7/7,PASS
+run --battery 21,0,0,PASS
+low,30,30,PASS
+run --scenario scenarios/advanced.csv,0,0,PASS
+--scenario scenarios/advanced.csv t=1 udp,ACCEPTED,ACCEPTED,PASS
+--scenario scenarios/advanced.csv t=2 udp,DUPLICATE,DUPLICATE,PASS
+--scenario scenarios/advanced.csv t=3 udp,UNVERIFIED,UNVERIFIED,PASS
+--scenario scenarios/advanced.csv t=4 udp,IRRELEVANT,IRRELEVANT,PASS
+--scenario scenarios/advanced.csv t=5 udp,EXPIRED,EXPIRED,PASS
+--scenario scenarios/advanced.csv t=8 udp,ACCEPTED,ACCEPTED,PASS
+--scenario scenarios/advanced.csv t=20 state,BRAKE,BRAKE,PASS
+run --scenario scenarios/boundaries.csv,0,0,PASS
+--scenario scenarios/boundaries.csv t=1 flood,0,0,PASS
+--scenario scenarios/boundaries.csv t=2 flood,1,1,PASS
+--scenario scenarios/boundaries.csv t=3 state,CRUISE,CRUISE,PASS
+--scenario scenarios/boundaries.csv t=4 state,BRAKE,BRAKE,PASS
+--scenario scenarios/boundaries.csv t=5 ttc,-1.00,-1.00,PASS
+--scenario scenarios/boundaries.csv t=6 fan,1,1,PASS
+--scenario scenarios/boundaries.csv t=7 fan,1,1,PASS
+--scenario scenarios/boundaries.csv t=8 fan,0,0,PASS
+--scenario scenarios/boundaries.csv t=9 lhealth,FAILED,FAILED,PASS
+--scenario scenarios/boundaries.csv t=10 lhealth,DEGRADED,DEGRADED,PASS
+run --scenario scenarios/camera_failure.csv,0,0,PASS
+--scenario scenarios/camera_failure.csv t=2 target,30,30,PASS
+--scenario scenarios/camera_failure.csv t=3 chealth,STALE,STALE,PASS
+--scenario scenarios/camera_failure.csv t=5 chealth,FAILED,FAILED,PASS
+--scenario scenarios/camera_failure.csv t=8 chealth,HEALTHY,HEALTHY,PASS
+run --scenario scenarios/charge_boundary.csv,0,0,PASS
+--scenario scenarios/charge_boundary.csv t=19 charge,20.0000,20.0000,PASS
+--scenario scenarios/charge_boundary.csv t=19 target,60,60,PASS
+--scenario scenarios/charge_boundary.csv t=20 target,30,30,PASS
+--scenario scenarios/charge_boundary.csv t=20 state,SLOW,SLOW,PASS
+--scenario scenarios/charge_boundary.csv t=21 state,STOPPED,STOPPED,PASS
+--scenario scenarios/charge_boundary.csv t=21 pwm,0.000,0.000,PASS
+--scenario scenarios/charge_boundary.csv t=22 state,STOPPED,STOPPED,PASS
+--scenario scenarios/charge_boundary.csv t=22 target,0,0,PASS
+--scenario scenarios/charge_boundary.csv t=23 target,12,12,PASS
+run --scenario scenarios/combined.csv,0,0,PASS
+--scenario scenarios/combined.csv t=1 state,STOPPED,STOPPED,PASS
+--scenario scenarios/combined.csv t=2 state,BRAKE,BRAKE,PASS
+--scenario scenarios/combined.csv t=3 target,20,20,PASS
+--scenario scenarios/combined.csv t=6 target,30,30,PASS
+run --scenario scenarios/depletion.csv,0,0,PASS
+--scenario scenarios/depletion.csv t=3 charge,0.0000,0.0000,PASS
+--scenario scenarios/depletion.csv t=3 state,STOPPED,STOPPED,PASS
+--scenario scenarios/depletion.csv t=3 pwm,0.000,0.000,PASS
+run --scenario scenarios/disagreement.csv,0,0,PASS
+--scenario scenarios/disagreement.csv t=2 fused,15.00,15.00,PASS
+--scenario scenarios/disagreement.csv t=2 state,BRAKE,BRAKE,PASS
+--scenario scenarios/disagreement.csv t=3 target,30,30,PASS
+run --scenario scenarios/duplicate.csv,0,0,PASS
+--scenario scenarios/duplicate.csv t=2 udp,DUPLICATE,DUPLICATE,PASS
+run --scenario scenarios/expired.csv,0,0,PASS
+--scenario scenarios/expired.csv t=4 udp,EXPIRED,EXPIRED,PASS
+run --scenario scenarios/lidar_failure.csv,0,0,PASS
+--scenario scenarios/lidar_failure.csv t=2 lhealth,STALE,STALE,PASS
+--scenario scenarios/lidar_failure.csv t=5 lhealth,FAILED,FAILED,PASS
+--scenario scenarios/lidar_failure.csv t=7 lhealth,HEALTHY,HEALTHY,PASS
+run --scenario scenarios/low_battery.csv,0,0,PASS
+--scenario scenarios/low_battery.csv t=3 target,30,30,PASS
+--scenario scenarios/low_battery.csv t=3 charge,19.8889,19.8889,PASS
+run --scenario scenarios/obstruction.csv,0,0,PASS
+--scenario scenarios/obstruction.csv t=1 udp,ACCEPTED,ACCEPTED,PASS
+--scenario scenarios/obstruction.csv t=5 row,1,1,PASS
+--scenario scenarios/obstruction.csv t=10 warnings,0,0,PASS
+run --scenario scenarios/overheating.csv,0,0,PASS
+--scenario scenarios/overheating.csv t=1 state,CRUISE,CRUISE,PASS
+--scenario scenarios/overheating.csv t=2 state,STOPPED,STOPPED,PASS
+--scenario scenarios/overheating.csv t=4 state,STOPPED,STOPPED,PASS
+--scenario scenarios/overheating.csv t=5 state,CRUISE,CRUISE,PASS
+run --scenario scenarios/pothole.csv,0,0,PASS
+--scenario scenarios/pothole.csv t=1 udp,ACCEPTED,ACCEPTED,PASS
+--scenario scenarios/pothole.csv t=5 row,1,1,PASS
+--scenario scenarios/pothole.csv t=7 warnings,0,0,PASS
+run --scenario scenarios/sensor_failure.csv,0,0,PASS
+--scenario scenarios/sensor_failure.csv t=6 target,0,0,PASS
+--scenario scenarios/sensor_failure.csv t=10 speed,0.000,0.000,PASS
+--scenario scenarios/sensor_failure.csv t=13 target,30,30,PASS
+run --scenario scenarios/sensor_jump.csv,0,0,PASS
+--scenario scenarios/sensor_jump.csv t=1 lhealth,DEGRADED,DEGRADED,PASS
+--scenario scenarios/sensor_jump.csv t=1 target,30,30,PASS
+run --scenario scenarios/unauthenticated.csv,0,0,PASS
+--scenario scenarios/unauthenticated.csv t=1 udp,UNVERIFIED,UNVERIFIED,PASS
+--scenario scenarios/unauthenticated.csv t=5 column,1,1,PASS
+run --scenario scenarios/unreachable.csv,0,0,PASS
+--scenario scenarios/unreachable.csv t=1 steps,0,0,PASS
+--scenario scenarios/unreachable.csv t=70 row,0,0,PASS
+--scenario scenarios/unreachable.csv t=70 column,0,0,PASS
+run --scenario scenarios/verification.csv,0,0,PASS
+--scenario scenarios/verification.csv t=1 udp,REJECTED,REJECTED,PASS
+--scenario scenarios/verification.csv t=2 udp,UNVERIFIED,UNVERIFIED,PASS
+--scenario scenarios/verification.csv t=3 udp,REJECTED,REJECTED,PASS
+--scenario scenarios/verification.csv t=4 udp,IRRELEVANT,IRRELEVANT,PASS
+--scenario scenarios/verification.csv t=5 udp,REJECTED,REJECTED,PASS
+run --scenario scenarios/water.csv,0,0,PASS
+--scenario scenarios/water.csv t=1 udp,ACCEPTED,ACCEPTED,PASS
+--scenario scenarios/water.csv t=5 row,1,1,PASS
+invalid --demo --standard,2,2,PASS
+invalid --replay ../bad,2,2,PASS
+invalid --battery 101,2,2,PASS
+invalid --battery -1,2,2,PASS
+invalid --unknown,2,2,PASS
+invalid --standard --advanced,2,2,PASS
+invalid --scenario bad,2,2,PASS
+invalid --scenario empty,2,2,PASS
+failed expectation exit,1,1,PASS
+run --standard --scenario udp,0,0,PASS
+--standard --scenario udp t=1 udp,REJECTED,REJECTED,PASS
+real-time workers,2,2,PASS
+concurrent drive refused,1,1,PASS
+graceful termination,143,143,PASS
+unreaped workers,0,0,PASS

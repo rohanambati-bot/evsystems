@@ -1,0 +1,8 @@
+time,event,args
+0,speed,40
+6,loss,0,1
+6,loss,1,1
+6,expect,target,0
+10,expect,speed,0.000
+11,loss,1,0
+13,expect,target,30

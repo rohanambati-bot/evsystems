@@ -1,0 +1,7 @@
+time,event,args
+0,speed,40
+2,range,150,600,100
+2,expect,fused,15.00
+2,expect,state,BRAKE
+3,range,300,600,100
+3,expect,target,30
