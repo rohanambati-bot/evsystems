@@ -38,6 +38,7 @@ static void help_view(void) {
     mvaddstr(5, 2, "e    Advance through quiet ticks and pause at the next logged event.");
     mvaddstr(6, 2, "d    Switch between network counters and diagnostic readings.");
     mvaddstr(7, 2, "+/-  Change playback rate. Space toggles pause. q exits safely.");
+    mvaddstr(8, 2, "r    Restart this scenario at 0 seconds, paused. Incidents are kept.");
     title(9, 2, "READING THE MAP");
     mvaddstr(11, 2, "@ car    G goal    * planned route    # wall or closure    . open");
     mvaddstr(12, 2, "P pothole    W water    O obstruction    Coordinates are row, column.");
@@ -176,21 +177,23 @@ static void draw(Car *v, bool final) {
     }
     attrset(A_REVERSE);
     mvaddstr(y, 2,
-             final ? " n finish   d diagnostics   ? help   q exit "
-                   : " Space play/pause   n step   e event   +/- rate   d data   ? help   q exit ");
+             final ? " n finish   r restart   d diagnostics   ? help   q exit "
+                   : " Space play  n step  e event  r restart  +/- rate  d data  ? help  q exit ");
     attrset(A_NORMAL);
     refresh();
 }
-void wait_tick(Car *v, bool final) {
+bool wait_tick(Car *v, bool final) {
     if (!cfg.ui) {
         struct timespec delay = {cfg.delay / 1000, cfg.delay % 1000 * 1000000L};
         nanosleep(&delay, NULL);
-        return;
+        return false;
     }
     // Event stepping skips presentation only. Every intervening tick is simulated.
     if (seeking && !final && !*v->events)
-        return;
+        return false;
     seeking = false;
+    if (final && cfg.paused)
+        paused = true;
     do {
         draw(v, final);
         bool small = COLS < 78 || LINES < 24;
@@ -198,10 +201,15 @@ void wait_tick(Car *v, bool final) {
         int key = getch();
         if (key == 'q') {
             quitting = 1;
-            return;
+            return false;
         }
         if (small)
             continue;
+        if (key == 'r' || key == 'R') {
+            paused = true;
+            guide = details = false;
+            return true;
+        }
         if (key == '?') {
             guide = !guide;
             continue;
@@ -210,14 +218,14 @@ void wait_tick(Car *v, bool final) {
             continue;
         if (key == ' ') {
             if (final)
-                return;
+                return false;
             paused = !paused;
             continue;
         }
         if (key == 'n' || key == 'e') {
             paused = true;
             seeking = key == 'e';
-            return;
+            return false;
         }
         if (key == 'd')
             details = !details;
@@ -226,6 +234,7 @@ void wait_tick(Car *v, bool final) {
         if (key == '-')
             cfg.delay = cfg.delay ? fmin(2000, 2 * cfg.delay) : 50;
         if (key == ERR && !paused)
-            return;
+            return false;
     } while (!quitting);
+    return false;
 }

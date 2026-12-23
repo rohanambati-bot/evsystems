@@ -14,21 +14,28 @@ static FILE *open_log(const char *name) {
         die(name);
     return f;
 }
-static int drive(Car *v) {
-    // Guard the shared CSV files before rotating a previous drive.
-    int lock = open("logs/.drive.lock", O_CREAT | O_RDWR, 0600);
-    if (lock < 0)
-        die("drive lock");
-    if (flock(lock, LOCK_EX | LOCK_NB)) {
-        fprintf(stderr, "Cannot lock logs. Close any active drive in this directory first.\n");
-        close(lock);
-        return 1;
-    }
-    if (cfg.advanced)
-        key_init();
-    start_workers();
+// Extra presentation data is kept separate from the incident replay schema.
+static void web_snapshot(FILE *out, Car *v) {
+    if (!v->t)
+        fputs("time,total,accepted,closing,regen,until,grid,route,faults\n", out);
+    fprintf(out, "%d,%d,%d,%.1f,%.4f,%d,", v->t, v->total, v->accepted, v->closing,
+            v->recovered, v->until);
+    for (int cell = 0; cell < 64; cell++)
+        fputc(tile(v, cell), out);
+    fprintf(out, ",%d", v->cell);
+    for (int i = 0; i < v->steps; i++)
+        fprintf(out, " %d", v->route[i]);
+    fputc(',', out);
+    for (Fault *fault = v->faults; fault; fault = fault->next)
+        fprintf(out, "%s%s", fault->code, fault->next ? " " : "");
+    fputc('\n', out);
+}
+
+static int run_scenario(Car *v, bool *restart) {
+    *restart = false;
     if (rename("logs/output.log", "logs/output.previous.log") && errno != ENOENT)
         die("rotate");
+    FILE *web = getenv("SMARTEV_WEB") ? open_log("logs/web.csv") : NULL;
     v->trace = open_log("logs/telemetry.csv");
     v->log = open_log("logs/output.log");
     v->gps = open_log("logs/gps.csv");
@@ -38,8 +45,6 @@ static int drive(Car *v) {
     fprintf(v->gps, "time,row,column,latitude,longitude\n");
     plan(v);
     int result = 0;
-    if (cfg.ui)
-        screen(true);
     // Cooperative scheduler: finish every task before advancing logical time.
     for (v->t = 0; !quitting; v->t++) {
         if (v->t)
@@ -75,10 +80,12 @@ static int drive(Car *v) {
         }
         if (!record_tick(v))
             result = 1;
+        if (web)
+            web_snapshot(web, v);
         display(v);
         if (v->t >= 70 && (!cfg.complete || v->cell == 63)) {
             if (cfg.ui)
-                wait_tick(v, true);
+                *restart = wait_tick(v, true);
             break;
         }
         if (v->t >= 70 && ((!v->steps && !(v->warnings & HAZARD)) || !v->charge || !v->request ||
@@ -87,8 +94,8 @@ static int drive(Car *v) {
             result = 1;
             break;
         }
-        wait_tick(v, false);
-        if (quitting)
+        *restart = wait_tick(v, false);
+        if (*restart || quitting)
             break;
         if (v->t >= 1000) {
             result = 1;
@@ -97,6 +104,40 @@ static int drive(Car *v) {
     }
     note(v, "Final position %d/%d frames=%d accepted=%d rejected=%d floods=%d", v->cell / 8,
          v->cell % 8, v->total, v->accepted, v->rejected, v->flood);
+    while (v->faults) {
+        Fault *p = v->faults;
+        v->faults = p->next;
+        free(p);
+    }
+    if (web && fclose(web))
+        die("web trace");
+    if ((v->incident && fclose(v->incident)) || fclose(v->trace) || fclose(v->log) ||
+        fclose(v->gps))
+        die("logs");
+    return result;
+}
+static int drive(Car *v) {
+    // Guard the shared CSV files before rotating a previous drive.
+    int lock = open("logs/.drive.lock", O_CREAT | O_RDWR, 0600);
+    if (lock < 0)
+        die("drive lock");
+    if (flock(lock, LOCK_EX | LOCK_NB)) {
+        fprintf(stderr, "Cannot lock logs. Close any active drive in this directory first.\n");
+        close(lock);
+        return 1;
+    }
+    if (cfg.advanced)
+        key_init();
+    start_workers();
+    if (cfg.ui)
+        screen(true);
+    const Car initial = *v;
+    bool restart;
+    int result = 0;
+    do {
+        *v = initial;
+        result |= run_scenario(v, &restart);
+    } while (restart && !quitting);
     if (cfg.ui) {
         screen(false);
         printf("%ds  %s  position (%d,%d)  charge %.4f%%  CAN %d accepted / %d rejected\n", v->t,
@@ -105,14 +146,6 @@ static int drive(Car *v) {
             fprintf(stderr, "Run failed. See logs/output.log for details.\n");
     }
     stop_workers();
-    while (v->faults) {
-        Fault *p = v->faults;
-        v->faults = p->next;
-        free(p);
-    }
-    if ((v->incident && fclose(v->incident)) || fclose(v->trace) || fclose(v->log) ||
-        fclose(v->gps))
-        die("logs");
     close(lock);
     return quitting > 1 ? 128 + quitting : result;
 }
@@ -131,7 +164,7 @@ int main(int argc, char **argv) {
             puts(
                 "./run.sh [--standard|--advanced] [--scenario FILE] [--battery 0..100] [--fast] "
                 "[--dashboard] [--paused] [--complete-route]\n--demo  Advanced dashboard paused at "
-                "startup. n step, e next event, ? help.\n--test | --list-incidents | --replay "
+                "startup. --web opens browser playback via run.sh. n step, e next event, r restart, ? help.\n--test | --list-incidents | --replay "
                 "ID|latest | "
                 "--export ID|latest");
             return 0;

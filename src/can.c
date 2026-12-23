@@ -26,7 +26,12 @@ static void emit(int fd, uint16_t id, int n, int a, int b, int c, bool bad) {
         _exit(2);
 }
 void sensor_tick(int fd, int t) {
-    static int ranges[] = {1200, 1200, 0}, loss[2];
+    static int ranges[3], loss[2];
+    // Tick zero also starts a new drive in the existing sensor process.
+    if (t == 0) {
+        ranges[0] = ranges[1] = 1200;
+        ranges[2] = loss[0] = loss[1] = 0;
+    }
     for (int i = 0; i < cfg.n; i++) {
         Event *e = &cfg.events[i];
         if (e->t != t)

@@ -36,7 +36,7 @@ head reports/tests.csv
 
 ## Advanced dashboard rehearsal
 
-Press **n** to move one second or **e** to reach the next event. Watch the time counter because several events can share one tick. The last V2V message is timestamped. The warnings line shows what applies now.
+Press **r** to restart from zero, paused, with the original scenario and battery settings. Press **n** to move one second or **e** to reach the next event. Watch the time counter because several events can share one tick. The last V2V message is timestamped. The warnings line shows what applies now.
 
 |Pause at|What to point out|What to explain|
 |---|---|---|

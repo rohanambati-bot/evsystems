@@ -110,7 +110,8 @@ void expire(Car *);
 bool record_tick(Car *);
 int replay(const char *, bool);
 void display(Car *);
-void wait_tick(Car *, bool);
+// True requests a fresh drive with the original inputs.
+bool wait_tick(Car *, bool);
 void warning_text(unsigned, char *, size_t);
 void screen(bool);
 double fuse(double, double, double, double);

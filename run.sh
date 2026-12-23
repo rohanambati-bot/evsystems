@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+if [[ ${1:-} == --web && $# == 1 ]]; then
+  mkdir -p build
+  python3 web/build.py
+  if [[ $(uname) == Darwin ]]; then open build/SmartEV.html
+  elif [[ -n ${DISPLAY:-} ]] && command -v xdg-open >/dev/null; then xdg-open build/SmartEV.html
+  fi
+  exit 0
+fi
 if [[ $(uname) == Darwin ]]; then
   command -v docker >/dev/null || { echo "Install Docker Desktop and add docker to PATH." >&2; exit 1; }
   docker info >/dev/null || docker desktop start

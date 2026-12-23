@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartEV Nexus · Simulation dashboard</title>
+<style>/*STYLES*/</style>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true"><path fill="currentColor" d="M12 2H34L21 16H10L17 9H6ZM24 34H2L15 20H26L19 27H30Z"/></svg>SmartEV <em>Nexus</em></div>
+<nav><button data-page="overview" class="active">Overview</button><button data-page="diagnostics">Diagnostics</button><button data-page="events">Event log</button></nav>
+<div class="tools"><span class="source"><i></i> SIL playback</span><button id="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" data-icon="keyboard"></button></div>
+</div></header>
+<main class="wrap">
+<div class="heading"><h1 id="heading">Vehicle overview</h1>
+<div class="chooser"><span data-icon="layers"></span><select id="scenario" aria-label="Scenario"></select><span data-icon="down"></span></div></div>
+<div class="panel controls">
+<div class="transport">
+<button id="restart" data-icon="restart" aria-label="Restart" title="Restart (R)"></button>
+<button id="play" title="Play or pause (Space)" aria-label="Play"></button>
+<button id="step" data-icon="step" title="Step one second (N)" aria-label="Step one second"></button>
+<button id="next" data-icon="next" title="Next event (E)" aria-label="Next event"></button>
+</div>
+<span class="badge" id="playState"></span>
+<div class="progress"><time id="elapsed"></time><input type="range" id="seek" min="0" value="0" aria-label="Simulation time"><time id="duration"></time></div>
+<div class="rates"><select aria-label="Playback speed" id="rate"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select><span data-icon="down"></span></div>
+</div>
+<section id="overview">
+<div class="primary">
+<article class="panel hero">
+<div class="floor"></div><img alt="Silver electric sports sedan" src="data:image/png;base64,__CAR__">
+<div class="heroTop"><div class="state" id="state"></div><div class="aux"><span id="music"></span><span id="fan"></span></div></div>
+<div class="speed"><div><strong id="speed"></strong><small>km/h</small></div><div id="reason"></div></div>
+<div class="stats" id="stats"></div>
+</article>
+<article class="panel mapPanel">
+<h2><span data-icon="route"></span>Navigation <small id="remaining"></small></h2>
+<div class="map" id="map"></div>
+<div class="legend"><span><b class="vehicle"></b>Vehicle</span><span><b class="goal"></b>Goal</span><span><b class="block"></b>Blocked</span><span><b class="risk"></b>Hazard</span></div>
+</article></div>
+<div class="secondary">
+<article class="panel"><h2><span data-icon="pulse"></span>Sensor health</h2><div id="health"></div></article>
+<article class="panel"><h2><span data-icon="shield"></span>Network security</h2><div id="security"></div></article>
+<article class="panel"><h2><span data-icon="history"></span>Recent events<button data-page="events" class="link">View all ↗</button></h2><div id="recent"></div></article>
+</div></section>
+<section id="diagnostics" hidden><div id="details"></div><article class="panel"><h2>Speed history <small>km/h</small></h2><div id="chart"></div></article></section>
+<section id="events" class="panel" hidden><h2>Recorded timeline<button id="download" class="link">Download CSV ↓</button></h2><p>Select an entry to inspect that second of the drive.</p><div id="timeline"></div></section>
+<footer><span>SmartEV Nexus &nbsp; / &nbsp; Software-in-the-loop</span><span id="warnings"></span></footer>
+</main>
+<dialog id="guide"><form method="dialog"><button aria-label="Close" class="close">×</button></form><h2>Playback shortcuts</h2>
+<p>Each frame comes from a C simulator run. Drag the timeline to inspect any second.</p>
+<div id="shortcuts"></div><p>Map symbols P, W and O mark potholes, water and obstructions. The green path follows the vehicle’s planned route.</p></dialog>
+<script type="application/json" id="drives">__TRACES__</script>
+<script>/*SCRIPT*/</script>
+</html>

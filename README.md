@@ -10,13 +10,14 @@ On a Mac with Docker Desktop, double-click **SmartEV Demo.command** or run `./ru
 |---|---|
 |n|Advance exactly one second and pause|
 |e|Run all intervening ticks and pause at the next logged event|
+|r|Restart the same scenario at 0 seconds, paused. Saved incidents remain available.|
 |Space|Resume or pause continuous playback|
 |d|Toggle network counters and diagnostics, including energy recovery|
 |+ / -|Increase or decrease playback rate|
 |?|Open or close the on-screen guide. Time freezes while it is open.|
 |q|Close the dashboard and print the final readings|
 
-Use at least 78 columns by 24 rows. A smaller window holds the current frame until you resize. At the end of a stepped drive press n or q to finish. Redirection or a dumb terminal selects text output and disables interactive pause.
+Use at least 78 columns by 24 rows. A smaller window holds the current frame until you resize. At the end of a demo or stepped drive press r to restart or n or q to finish. Restart rotates output.log and replaces the live GPS and telemetry files. Redirection or a dumb terminal selects text output and disables interactive pause.
 
 ## Build and validate
 
@@ -68,3 +69,9 @@ The latest shortcut refers to the most recently triggered recording made by this
 - The brief names three bonus categories without defining them. The report maps the specified missions and enhancements individually.
 
 See [architecture](docs/ARCHITECTURE.md), [equations and CSV format](docs/ENGINEERING.md), [testing](docs/TESTING.md), [report](reports/PROJECT_REPORT.md), [demo](docs/DEMO.md) and [viva](docs/VIVA.md).
+
+## Browser dashboard
+
+On a Mac, double-click **SmartEV Web.command** or run `./run.sh --web` with Python 3 and Docker Desktop installed. The launcher compiles the C simulator, runs the included scenarios in an isolated container, and opens **build/SmartEV.html**. You can copy that single HTML file to another computer for offline playback. Rebuild it after changing the simulator or scenario CSVs.
+
+The page starts paused on Advanced drive. Use the selector to change scenarios, drag the timeline to rewind, or click an event to inspect its tick. Space, N, E, R, D, +, − and ? control playback. Diagnostics shows the speed chart and fault codes. Event log exports the selected run through the current tick as CSV. The browser plays captured simulator data independently of any running terminal session. The vehicle image is illustrative.
